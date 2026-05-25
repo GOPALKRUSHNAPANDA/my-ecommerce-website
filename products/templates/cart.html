@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Cart</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background-color: #f5f5f5; }
+        .navbar {
+            background-color: #2874f0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { color: white; font-size: 24px; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            background-color: #1a5dc8;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+        .cart-container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .cart-container h2 {
+            color: #2874f0;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-item p { font-size: 16px; color: #333; }
+        .cart-item span { color: green; font-weight: bold; }
+        .remove-btn {
+            background-color: #ff6161;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .total-box {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .total-box span { color: green; }
+        .btn-order {
+            background-color: #2874f0;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        .btn-order:hover { background-color: #1a5dc8; }
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #2874f0;
+            text-decoration: none;
+        }
+        .empty-cart {
+            text-align: center;
+            color: #999;
+            font-size: 18px;
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>🛍️ My E-Commerce Store</h1>
+        <div>
+            <a href="/">🏠 Home</a>
+            <a href="/shop/">🛍️ Shop</a>
+            {% if user.is_authenticated %}
+                <a href="/my-orders/">📦 My Orders</a>
+                <a href="/logout/">👋 Logout</a>
+            {% else %}
+                <a href="/login/">🔐 Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="cart-container">
+        <h2>🛒 Your Cart</h2>
+        <div id="cart-items"></div>
+        <div class="total-box">
+            Total: ₹<span id="total-price">0</span>
+        </div>
+
+        <form method="POST" action="/place-order/" id="order-form">
+            {% csrf_token %}
+            <input type="hidden" name="cart_data" id="cart-data">
+            <button class="btn-order" type="button" onclick="placeOrder()">
+                Place Order ✅
+            </button>
+        </form>
+
+        <a class="btn-back" href="/shop/">⬅ Continue Shopping</a>
+    </div>
+
+    <script>
+        function loadCart() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let cartDiv = document.getElementById('cart-items');
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartDiv.innerHTML = '<p class="empty-cart">Your cart is empty! 🛒</p>';
+                return;
+            }
+
+            cartDiv.innerHTML = '';
+            cart.forEach(function(item, index) {
+                total += parseFloat(item.price);
+                cartDiv.innerHTML += `
+                    <div class="cart-item">
+                        <p>${item.name}</p>
+                        <span>₹${item.price}</span>
+                        <button class="remove-btn" onclick="removeItem(${index})">
+                            Remove ❌
+                        </button>
+                    </div>`;
+            });
+
+            document.getElementById('total-price').innerText = total.toFixed(2);
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+        }
+
+        function placeOrder() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            document.getElementById('cart-data').value = JSON.stringify(cart);
+            localStorage.removeItem('cart');
+            document.getElementById('order-form').submit();
+        }
+
+        loadCart();
+    </script>
+
+</body>
+</html>

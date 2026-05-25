@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop - My Store{% endblock %}
+
+{% block extra_css %}
+    /* SEARCH */
+    .search-bar {
+        background: white;
+        padding: 20px 30px;
+        display: flex;
+        gap: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .search-bar input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #2874f0;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    .search-bar button {
+        background-color: #2874f0;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    /* CATEGORIES */
+    .category-bar {
+        padding: 15px 30px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        background-color: #f0f4ff;
+    }
+    .category-bar a {
+        padding: 8px 20px;
+        border-radius: 20px;
+        text-decoration: none;
+        background-color: white;
+        color: #2874f0;
+        border: 2px solid #2874f0;
+        font-size: 14px;
+    }
+    .category-bar a:hover,
+    .category-bar a.active {
+        background-color: #2874f0;
+        color: white;
+    }
+
+    /* PRODUCTS GRID */
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 30px;
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        width: 220px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-5px); }
+
+    .card img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+    }
+    .no-image {
+        width: 100%;
+        height: 150px;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+    }
+    .card-body { padding: 15px; }
+    .card h2 { font-size: 16px; margin-bottom: 5px; }
+    .card h2 a { text-decoration: none; color: #2874f0; }
+    .card p { font-size: 13px; color: #555; margin-bottom: 5px; }
+    .price { color: green; font-weight: bold; font-size: 18px !important; }
+    .stars { color: #ff9f00; font-size: 13px; }
+
+    /* BADGES */
+    .badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        color: white;
+    }
+    .badge-new { background-color: #2874f0; }
+    .badge-hot { background-color: #ff4444; }
+    .badge-sale { background-color: #ff9f00; }
+    .badge-out { background-color: #999; }
+
+    /* WISHLIST BUTTON */
+    .wish-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: white;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .btn-cart {
+        background-color: #ff9f00;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 14px;
+        margin-top: 8px;
+    }
+    .btn-cart:hover { background-color: #e68e00; }
+    .btn-cart:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    .cart-float {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background-color: #2874f0;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 50px;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        z-index: 999;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+        font-size: 18px;
+        width: 100%;
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+        .card { width: 160px; }
+        .search-bar { padding: 15px; }
+        .container { padding: 15px; gap: 10px; }
+    }
+{% endblock %}
+
+{% block content %}
+
+    <!-- SEARCH -->
+    <form method="GET" action="/shop/">
+        <div class="search-bar">
+            <input type="text" name="search"
+                placeholder="🔍 Search products..."
+                value="{{ search_query }}">
+            <button type="submit">Search 🔍</button>
+        </div>
+    </form>
+
+    <!-- CATEGORIES -->
+    <div class="category-bar">
+        <a href="/shop/"
+            {% if not selected_category %}class="active"{% endif %}>
+            All 🛍️
+        </a>
+        {% for category in categories %}
+        <a href="/shop/?category={{ category.id }}"
+            {% if selected_category == category.id|stringformat:"s" %}
+                class="active"
+            {% endif %}>
+            {{ category.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="container">
+        {% if products %}
+            {% for product in products %}
+            <div class="card">
+
+                <!-- BADGE -->
+                {% if product.stock == 0 %}
+                    <span class="badge badge-out">Out of Stock</span>
+                {% elif product.stock <= 5 %}
+                    <span class="badge badge-hot">🔥 Hot</span>
+                {% elif forloop.counter <= 2 %}
+                    <span class="badge badge-new">✨ New</span>
+                {% endif %}
+
+                <!-- WISHLIST BUTTON -->
+                <button class="wish-btn"
+                    id="wish-{{ product.id }}"
+                    onclick="toggleWishlist(
+                        '{{ product.name }}',
+                        '{{ product.price }}',
+                        {{ product.id }})">
+                    🤍
+                </button>
+
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                        alt="{{ product.name }}">
+                {% else %}
+                    <div class="no-image">🛍️</div>
+                {% endif %}
+
+                <div class="card-body">
+                    <h2>
+                        <a href="/product/{{ product.id }}/">
+                            {{ product.name }}
+                        </a>
+                    </h2>
+                    <p class="stars">⭐ {{ product.average_rating }}/5</p>
+                    <p>{{ product.description|truncatechars:40 }}</p>
+                    <p class="price">₹{{ product.price }}</p>
+
+                    {% if product.stock == 0 %}
+                        <button class="btn-cart" disabled>
+                            Out of Stock ❌
+                        </button>
+                    {% else %}
+                        <button class="btn-cart"
+                            onclick="addToCart(
+                                '{{ product.name }}',
+                                '{{ product.price }}')">
+                            Add to Cart 🛒
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-results">
+                😔 No products found!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- FLOATING CART -->
+    <div class="cart-float" onclick="window.location.href='/cart/'">
+        🛒 Cart (<span id="cart-count">0</span>)
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+    // Update wishlist buttons on load
+    {% for product in products %}
+        updateWishlistBtn({{ product.id }});
+    {% endfor %}
+{% endblock %}

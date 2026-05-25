@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial;
+            background-color: #f5f5f5;
+        }
+        .navbar {
+            background-color: #2874f0;
+            padding: 15px 30px;
+        }
+        .navbar h1 { color: white; font-size: 24px; }
+
+        .form-box {
+            max-width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .form-box h2 {
+            color: #2874f0;
+            margin-bottom: 20px;
+        }
+        .form-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .btn {
+            background-color: #2874f0;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover { background-color: #1a5dc8; }
+        .link {
+            margin-top: 15px;
+            display: block;
+            color: #2874f0;
+            text-decoration: none;
+        }
+        .error {
+            color: red;
+            margin-bottom: 10px;
+        }
+        .success {
+            color: green;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>🛍️ My E-Commerce Store</h1>
+    </div>
+
+    <div class="form-box">
+        <h2>📝 Create Account</h2>
+
+        {% for message in messages %}
+            <p class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                {{ message }}
+            </p>
+        {% endfor %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button class="btn" type="submit">Register</button>
+        </form>
+
+        <a class="link" href="/login/">Already have account? Login here</a>
+    </div>
+
+</body>
+</html>

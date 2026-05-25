@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block extra_css %}
+    .container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .container h2 {
+        color: #2874f0;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .wish-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .wish-card h3 { color: #333; }
+    .wish-card p { color: green; font-weight: bold; }
+    .btn-add {
+        background-color: #ff9f00;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .btn-remove {
+        background-color: #ff6161;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-left: 8px;
+    }
+    .empty {
+        text-align: center;
+        color: #999;
+        font-size: 18px;
+        padding: 50px;
+    }
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>❤️ My Wishlist</h2>
+    <div id="wishlist-items"></div>
+</div>
+
+<script>
+    function loadWishlist() {
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        let div = document.getElementById('wishlist-items');
+
+        if (wishlist.length === 0) {
+            div.innerHTML = '<p class="empty">Your wishlist is empty! 🤍</p>';
+            return;
+        }
+
+        div.innerHTML = '';
+        wishlist.forEach(function(item, index) {
+            div.innerHTML += `
+                <div class="wish-card">
+                    <div>
+                        <h3>${item.name}</h3>
+                        <p>₹${item.price}</p>
+                    </div>
+                    <div>
+                        <button class="btn-add"
+                            onclick="addToCart('${item.name}', '${item.price}')">
+                            Add to Cart 🛒
+                        </button>
+                        <button class="btn-remove"
+                            onclick="removeWish(${index})">
+                            Remove ❌
+                        </button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function removeWish(index) {
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        wishlist.splice(index, 1);
+        localStorage.setItem('wishlist', JSON.stringify(wishlist));
+        loadWishlist();
+        showToast('💔 Removed from wishlist!');
+    }
+
+    loadWishlist();
+</script>
+{% endblock %}
